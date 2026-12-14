@@ -102,400 +102,360 @@ for station in stations:
 stations.sort(key=lambda station: station["distance"])
 
 
-# -------------------- MAIN WINDOW ---------------------------
-
-root = tk.Tk()
-
-root.title("InfoTechCenter - Gasoline V1.4")
-
-root.geometry("1200x800")
-
-root.minsize(1000, 700)
-
-root.configure(bg=BACKGROUND)
-
-
-# -------------------- HEADER --------------------------------
-
-header = tk.Frame(
-    root,
-    bg=BACKGROUND,
-    height=75
-)
-
-header.pack(fill="x", padx=20, pady=(15, 5))
-
-header.pack_propagate(False)
-
-title_label = tk.Label(
-    header,
-    text="INFOTECHCENTER",
-    font=("Arial", 24, "bold"),
-    fg=BLUE,
-    bg=BACKGROUND
-)
-
-title_label.pack(side="left", anchor="center")
-
-version_label = tk.Label(
-    header,
-    text="GASOLINE SYSTEM V1.4",
-    font=("Arial", 11, "bold"),
-    fg=GRAY,
-    bg=BACKGROUND
-)
-
-version_label.pack(side="right", anchor="center")
-
-
-# -------------------- MAIN CONTENT -------------------------
-
-main_frame = tk.Frame(
-    root,
-    bg=BACKGROUND
-)
-
-main_frame.pack(
-    fill="both",
-    expand=True,
-    padx=20,
-    pady=10
-)
-
-main_frame.grid_columnconfigure(0, weight=0, minsize=350)
-main_frame.grid_columnconfigure(1, weight=1)
-main_frame.grid_rowconfigure(0, weight=1)
-
-
-# ============================================================
-# LEFT PANEL - FUEL INFORMATION
-# ============================================================
-
-left_panel = tk.Frame(
-    main_frame,
-    bg=PANEL,
-    width=350
-)
-
-left_panel.grid(
-    row=0,
-    column=0,
-    sticky="nsew",
-    padx=(0, 10)
-)
-
-left_panel.grid_propagate(False)
-
-
-fuel_title = tk.Label(
-    left_panel,
-    text="VEHICLE FUEL STATUS",
-    font=("Arial", 15, "bold"),
-    fg=WHITE,
-    bg=PANEL
-)
-
-fuel_title.pack(pady=(20, 10))
-
-
-# -------------------- FUEL GAUGE ----------------------------
-
-gauge_canvas = tk.Canvas(
-    left_panel,
-    width=300,
-    height=190,
-    bg=PANEL,
-    highlightthickness=0
-)
-
-gauge_canvas.pack(pady=5)
-
-# Background gauge arc
-
-gauge_canvas.create_arc(
-    30, 20, 270, 260,
-    start=0,
-    extent=180,
-    style="arc",
-    outline=PANEL_LIGHT,
-    width=22
-)
-
-# Fuel level arc
-
-gauge_canvas.create_arc(
-    30, 20, 270, 260,
-    start=0,
-    extent=180 * (FUEL_PERCENT / 100),
-    style="arc",
-    outline=GREEN,
-    width=22
-)
-
-# Fuel percentage
-
-gauge_canvas.create_text(
-    150,
-    105,
-    text=f"{FUEL_PERCENT}%",
-    font=("Arial", 34, "bold"),
-    fill=WHITE
-)
-
-gauge_canvas.create_text(
-    150,
-    145,
-    text="FUEL LEVEL",
-    font=("Arial", 11, "bold"),
-    fill=GRAY
-)
-
-
-# -------------------- GALLONS REMAINING --------------------
-
-gallons_label = tk.Label(
-    left_panel,
-    text=f"{GALLONS_REMAINING:.2f} GALLONS",
-    font=("Arial", 21, "bold"),
-    fg=GREEN,
-    bg=PANEL
-)
-
-gallons_label.pack(pady=(0, 5))
-
-
-tank_label = tk.Label(
-    left_panel,
-    text=f"Tank Capacity: {TANK_CAPACITY:.1f} Gallons",
-    font=("Arial", 11),
-    fg=GRAY,
-    bg=PANEL
-)
-
-tank_label.pack(pady=5)
-
-
-# -------------------- LOCATION INFORMATION -----------------
-
-location_title = tk.Label(
-    left_panel,
-    text="SIMULATED VEHICLE LOCATION",
-    font=("Arial", 12, "bold"),
-    fg=BLUE,
-    bg=PANEL
-)
-
-location_title.pack(pady=(25, 5))
-
-
-location_label = tk.Label(
-    left_panel,
-    text="United Center\nChicago, Illinois",
-    font=("Arial", 12),
-    fg=WHITE,
-    bg=PANEL,
-    justify="center"
-)
-
-location_label.pack(pady=5)
-
-
-# -------------------- STATION LIST -------------------------
-
-station_title = tk.Label(
-    left_panel,
-    text="NEARBY GAS STATIONS",
-    font=("Arial", 13, "bold"),
-    fg=WHITE,
-    bg=PANEL
-)
-
-station_title.pack(pady=(20, 10))
-
-
-station_buttons = []
-
-
-# -------------------- MAP REFERENCES -----------------------
-
-map_widget = None
-
-
-def center_on_station(station):
-
-    map_widget.set_position(
-        station["latitude"],
-        station["longitude"]
+def show_fuel(parent, home_callback):
+    """
+    Display the original Fuel V1.4 interface inside the Welcome window.
+
+    parent: shared content frame supplied by Welcome.py
+    home_callback: function that returns to the Welcome screen
+    """
+    fuel_screen = tk.Frame(parent, bg=BACKGROUND)
+    fuel_screen.pack(fill="both", expand=True)
+
+    # -------------------- HEADER --------------------------------
+
+    header = tk.Frame(
+        fuel_screen,
+        bg=BACKGROUND,
+        height=75
     )
 
-    map_widget.set_zoom(16)
+    header.pack(fill="x", padx=20, pady=(15, 5))
 
+    header.pack_propagate(False)
 
-# Create station information buttons
-
-for station in stations:
-
-    station_frame = tk.Frame(
-        left_panel,
-        bg=PANEL_LIGHT,
-        padx=8,
-        pady=7
+    title_label = tk.Label(
+        header,
+        text="INFOTECHCENTER",
+        font=("Arial", 24, "bold"),
+        fg=BLUE,
+        bg=BACKGROUND
     )
 
-    station_frame.pack(
-        fill="x",
-        padx=12,
-        pady=4
+    title_label.pack(side="left", anchor="center")
+
+    version_label = tk.Label(
+        header,
+        text="GASOLINE SYSTEM V1.4",
+        font=("Arial", 11, "bold"),
+        fg=GRAY,
+        bg=BACKGROUND
     )
 
-    station_name = tk.Label(
-        station_frame,
-        text=station["name"],
+    version_label.pack(side="right", anchor="center")
+
+    # HOME button returns to the Welcome screen.
+    home_button = tk.Button(
+        header,
+        text="⌂  HOME",
         font=("Arial", 10, "bold"),
-        fg=WHITE,
-        bg=PANEL_LIGHT,
-        anchor="w"
-    )
-
-    station_name.pack(fill="x")
-
-    station_details = tk.Label(
-        station_frame,
-        text=(
-            f"{station['distance']:.2f} miles away"
-            f"   |   ${station['price']:.2f}/gal"
-        ),
-        font=("Arial", 9),
-        fg=GREEN,
-        bg=PANEL_LIGHT,
-        anchor="w"
-    )
-
-    station_details.pack(fill="x")
-
-    station_button = tk.Button(
-        station_frame,
-        text="CENTER MAP ON STATION",
-        font=("Arial", 8, "bold"),
         fg=BACKGROUND,
         bg=BLUE,
         activebackground=GREEN,
         relief="flat",
         cursor="hand2",
-        command=lambda s=station: center_on_station(s)
+        command=home_callback
+    )
+    home_button.pack(side="right", padx=15, anchor="center")
+
+
+    # -------------------- MAIN CONTENT -------------------------
+
+    main_frame = tk.Frame(
+        fuel_screen,
+        bg=BACKGROUND
     )
 
-    station_button.pack(
-        fill="x",
-        pady=(6, 0)
+    main_frame.pack(
+        fill="both",
+        expand=True,
+        padx=20,
+        pady=10
     )
 
-    station_buttons.append(station_button)
+    main_frame.grid_columnconfigure(0, weight=0, minsize=350)
+    main_frame.grid_columnconfigure(1, weight=1)
+    main_frame.grid_rowconfigure(0, weight=1)
 
 
-# ============================================================
-# RIGHT PANEL - EMBEDDED GPS MAP
-# ============================================================
+    # ============================================================
+    # LEFT PANEL - FUEL INFORMATION
+    # ============================================================
 
-right_panel = tk.Frame(
-    main_frame,
-    bg=PANEL
-)
+    left_panel = tk.Frame(
+        main_frame,
+        bg=PANEL,
+        width=350
+    )
 
-right_panel.grid(
-    row=0,
-    column=1,
-    sticky="nsew"
-)
+    left_panel.grid(
+        row=0,
+        column=0,
+        sticky="nsew",
+        padx=(0, 10)
+    )
 
-right_panel.grid_rowconfigure(1, weight=1)
-right_panel.grid_columnconfigure(0, weight=1)
-
-
-map_title = tk.Label(
-    right_panel,
-    text="INFOTECHCENTER GPS NAVIGATION",
-    font=("Arial", 15, "bold"),
-    fg=BLUE,
-    bg=PANEL
-)
-
-map_title.grid(
-    row=0,
-    column=0,
-    sticky="w",
-    padx=15,
-    pady=15
-)
+    left_panel.grid_propagate(False)
 
 
-# -------------------- EMBEDDED MAP -------------------------
+    fuel_title = tk.Label(
+        left_panel,
+        text="VEHICLE FUEL STATUS",
+        font=("Arial", 15, "bold"),
+        fg=WHITE,
+        bg=PANEL
+    )
 
-map_widget = tkintermapview.TkinterMapView(
-    right_panel,
-    corner_radius=0
-)
-
-map_widget.grid(
-    row=1,
-    column=0,
-    sticky="nsew",
-    padx=10,
-    pady=(0, 10)
-)
-
-# Set simulated starting position
-
-map_widget.set_position(
-    START_LATITUDE,
-    START_LONGITUDE
-)
-
-map_widget.set_zoom(14)
+    fuel_title.pack(pady=(20, 10))
 
 
-# -------------------- VEHICLE MARKER -----------------------
+    # -------------------- FUEL GAUGE ----------------------------
 
-map_widget.set_marker(
-    START_LATITUDE,
-    START_LONGITUDE,
-    text="YOUR VEHICLE - UNITED CENTER"
-)
+    gauge_canvas = tk.Canvas(
+        left_panel,
+        width=300,
+        height=190,
+        bg=PANEL,
+        highlightthickness=0
+    )
+
+    gauge_canvas.pack(pady=5)
+
+    # Background gauge arc
+
+    gauge_canvas.create_arc(
+        30, 20, 270, 260,
+        start=0,
+        extent=180,
+        style="arc",
+        outline=PANEL_LIGHT,
+        width=22
+    )
+
+    # Fuel level arc
+
+    gauge_canvas.create_arc(
+        30, 20, 270, 260,
+        start=0,
+        extent=180 * (FUEL_PERCENT / 100),
+        style="arc",
+        outline=GREEN,
+        width=22
+    )
+
+    # Fuel percentage
+
+    gauge_canvas.create_text(
+        150,
+        105,
+        text=f"{FUEL_PERCENT}%",
+        font=("Arial", 34, "bold"),
+        fill=WHITE
+    )
+
+    gauge_canvas.create_text(
+        150,
+        145,
+        text="FUEL LEVEL",
+        font=("Arial", 11, "bold"),
+        fill=GRAY
+    )
 
 
-# -------------------- GAS STATION MARKERS ------------------
+    # -------------------- GALLONS REMAINING --------------------
 
-for station in stations:
+    gallons_label = tk.Label(
+        left_panel,
+        text=f"{GALLONS_REMAINING:.2f} GALLONS",
+        font=("Arial", 21, "bold"),
+        fg=GREEN,
+        bg=PANEL
+    )
 
-    map_widget.set_marker(
-        station["latitude"],
-        station["longitude"],
-        text=(
-            f"{station['name']}\n"
-            f"${station['price']:.2f}/gallon"
+    gallons_label.pack(pady=(0, 5))
+
+
+    tank_label = tk.Label(
+        left_panel,
+        text=f"Tank Capacity: {TANK_CAPACITY:.1f} Gallons",
+        font=("Arial", 11),
+        fg=GRAY,
+        bg=PANEL
+    )
+
+    tank_label.pack(pady=5)
+
+
+    # -------------------- LOCATION INFORMATION -----------------
+
+    location_title = tk.Label(
+        left_panel,
+        text="SIMULATED VEHICLE LOCATION",
+        font=("Arial", 12, "bold"),
+        fg=BLUE,
+        bg=PANEL
+    )
+
+    location_title.pack(pady=(25, 5))
+
+
+    location_label = tk.Label(
+        left_panel,
+        text="United Center\nChicago, Illinois",
+        font=("Arial", 12),
+        fg=WHITE,
+        bg=PANEL,
+        justify="center"
+    )
+
+    location_label.pack(pady=5)
+
+
+    # -------------------- STATION LIST -------------------------
+
+    station_title = tk.Label(
+        left_panel,
+        text="NEARBY GAS STATIONS",
+        font=("Arial", 13, "bold"),
+        fg=WHITE,
+        bg=PANEL
+    )
+
+    station_title.pack(pady=(20, 10))
+
+
+    station_buttons = []
+
+
+    # -------------------- MAP REFERENCES -----------------------
+
+    map_widget = None
+
+
+    def center_on_station(station):
+
+        map_widget.set_position(
+            station["latitude"],
+            station["longitude"]
         )
+
+        map_widget.set_zoom(16)
+
+
+    # Create station information buttons
+
+    for station in stations:
+
+        station_frame = tk.Frame(
+            left_panel,
+            bg=PANEL_LIGHT,
+            padx=8,
+            pady=7
+        )
+
+        station_frame.pack(
+            fill="x",
+            padx=12,
+            pady=4
+        )
+
+        station_name = tk.Label(
+            station_frame,
+            text=station["name"],
+            font=("Arial", 10, "bold"),
+            fg=WHITE,
+            bg=PANEL_LIGHT,
+            anchor="w"
+        )
+
+        station_name.pack(fill="x")
+
+        station_details = tk.Label(
+            station_frame,
+            text=(
+                f"{station['distance']:.2f} miles away"
+                f"   |   ${station['price']:.2f}/gal"
+            ),
+            font=("Arial", 9),
+            fg=GREEN,
+            bg=PANEL_LIGHT,
+            anchor="w"
+        )
+
+        station_details.pack(fill="x")
+
+        station_button = tk.Button(
+            station_frame,
+            text="CENTER MAP ON STATION",
+            font=("Arial", 8, "bold"),
+            fg=BACKGROUND,
+            bg=BLUE,
+            activebackground=GREEN,
+            relief="flat",
+            cursor="hand2",
+            command=lambda s=station: center_on_station(s)
+        )
+
+        station_button.pack(
+            fill="x",
+            pady=(6, 0)
+        )
+
+        station_buttons.append(station_button)
+
+
+    # ============================================================
+    # RIGHT PANEL - EMBEDDED GPS MAP
+    # ============================================================
+
+    right_panel = tk.Frame(
+        main_frame,
+        bg=PANEL
+    )
+
+    right_panel.grid(
+        row=0,
+        column=1,
+        sticky="nsew"
+    )
+
+    right_panel.grid_rowconfigure(1, weight=1)
+    right_panel.grid_columnconfigure(0, weight=1)
+
+
+    map_title = tk.Label(
+        right_panel,
+        text="INFOTECHCENTER GPS NAVIGATION",
+        font=("Arial", 15, "bold"),
+        fg=BLUE,
+        bg=PANEL
+    )
+
+    map_title.grid(
+        row=0,
+        column=0,
+        sticky="w",
+        padx=15,
+        pady=15
     )
 
 
-# -------------------- MAP CONTROLS -------------------------
+    # -------------------- EMBEDDED MAP -------------------------
 
-map_controls = tk.Frame(
-    right_panel,
-    bg=PANEL
-)
+    map_widget = tkintermapview.TkinterMapView(
+        right_panel,
+        corner_radius=0
+    )
 
-map_controls.grid(
-    row=2,
-    column=0,
-    sticky="ew",
-    padx=10,
-    pady=(0, 10)
-)
+    map_widget.grid(
+        row=1,
+        column=0,
+        sticky="nsew",
+        padx=10,
+        pady=(0, 10)
+    )
 
-map_controls.grid_columnconfigure(0, weight=1)
-
-
-def return_to_vehicle():
+    # Set simulated starting position
 
     map_widget.set_position(
         START_LATITUDE,
@@ -505,85 +465,131 @@ def return_to_vehicle():
     map_widget.set_zoom(14)
 
 
-vehicle_button = tk.Button(
-    map_controls,
-    text="RETURN TO VEHICLE",
-    font=("Arial", 10, "bold"),
-    fg=BACKGROUND,
-    bg=BLUE,
-    activebackground=GREEN,
-    relief="flat",
-    cursor="hand2",
-    command=return_to_vehicle
-)
+    # -------------------- VEHICLE MARKER -----------------------
 
-vehicle_button.pack(
-    side="left",
-    padx=5,
-    pady=5
-)
-
-
-zoom_in_button = tk.Button(
-    map_controls,
-    text="ZOOM IN +",
-    font=("Arial", 10, "bold"),
-    fg=BACKGROUND,
-    bg=GREEN,
-    relief="flat",
-    cursor="hand2",
-    command=lambda: map_widget.set_zoom(
-        map_widget.zoom + 1
+    map_widget.set_marker(
+        START_LATITUDE,
+        START_LONGITUDE,
+        text="YOUR VEHICLE - UNITED CENTER"
     )
-)
-
-zoom_in_button.pack(
-    side="left",
-    padx=5,
-    pady=5
-)
 
 
-zoom_out_button = tk.Button(
-    map_controls,
-    text="ZOOM OUT -",
-    font=("Arial", 10, "bold"),
-    fg=BACKGROUND,
-    bg=ORANGE,
-    relief="flat",
-    cursor="hand2",
-    command=lambda: map_widget.set_zoom(
-        map_widget.zoom - 1
+    # -------------------- GAS STATION MARKERS ------------------
+
+    for station in stations:
+
+        map_widget.set_marker(
+            station["latitude"],
+            station["longitude"],
+            text=(
+                f"{station['name']}\n"
+                f"${station['price']:.2f}/gallon"
+            )
+        )
+
+
+    # -------------------- MAP CONTROLS -------------------------
+
+    map_controls = tk.Frame(
+        right_panel,
+        bg=PANEL
     )
-)
 
-zoom_out_button.pack(
-    side="left",
-    padx=5,
-    pady=5
-)
+    map_controls.grid(
+        row=2,
+        column=0,
+        sticky="ew",
+        padx=10,
+        pady=(0, 10)
+    )
 
-
-# -------------------- FOOTER --------------------------------
-
-footer = tk.Label(
-    root,
-    text=(
-        "GPS SIMULATION MODE | "
-        "Starting Location: United Center, Chicago, IL | "
-        "Fuel Prices Are Demonstration Data"
-    ),
-    font=("Arial", 9),
-    fg=GRAY,
-    bg=BACKGROUND
-)
-
-footer.pack(
-    fill="x",
-    pady=(0, 10)
-)
+    map_controls.grid_columnconfigure(0, weight=1)
 
 
-# -------------------- START APPLICATION --------------------
+    def return_to_vehicle():
 
-root.mainloop()
+        map_widget.set_position(
+            START_LATITUDE,
+            START_LONGITUDE
+        )
+
+        map_widget.set_zoom(14)
+
+
+    vehicle_button = tk.Button(
+        map_controls,
+        text="RETURN TO VEHICLE",
+        font=("Arial", 10, "bold"),
+        fg=BACKGROUND,
+        bg=BLUE,
+        activebackground=GREEN,
+        relief="flat",
+        cursor="hand2",
+        command=return_to_vehicle
+    )
+
+    vehicle_button.pack(
+        side="left",
+        padx=5,
+        pady=5
+    )
+
+
+    zoom_in_button = tk.Button(
+        map_controls,
+        text="ZOOM IN +",
+        font=("Arial", 10, "bold"),
+        fg=BACKGROUND,
+        bg=GREEN,
+        relief="flat",
+        cursor="hand2",
+        command=lambda: map_widget.set_zoom(
+            map_widget.zoom + 1
+        )
+    )
+
+    zoom_in_button.pack(
+        side="left",
+        padx=5,
+        pady=5
+    )
+
+
+    zoom_out_button = tk.Button(
+        map_controls,
+        text="ZOOM OUT -",
+        font=("Arial", 10, "bold"),
+        fg=BACKGROUND,
+        bg=ORANGE,
+        relief="flat",
+        cursor="hand2",
+        command=lambda: map_widget.set_zoom(
+            map_widget.zoom - 1
+        )
+    )
+
+    zoom_out_button.pack(
+        side="left",
+        padx=5,
+        pady=5
+    )
+
+
+    # -------------------- FOOTER --------------------------------
+
+    footer = tk.Label(
+        fuel_screen,
+        text=(
+            "GPS SIMULATION MODE | "
+            "Starting Location: United Center, Chicago, IL | "
+            "Fuel Prices Are Demonstration Data"
+        ),
+        font=("Arial", 9),
+        fg=GRAY,
+        bg=BACKGROUND
+    )
+
+    footer.pack(
+        fill="x",
+        pady=(0, 10)
+    )

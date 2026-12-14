@@ -1,19 +1,24 @@
 
 import tkinter as tk
+from tkinter import messagebox
 from datetime import datetime
 
 # ==========================================
-# INFOTECHCENTER V.1.2
+# INFOTECHCENTER V2
 # AUTOMOTIVE INFOTAINMENT SYSTEM
 # ==========================================
 
-# Create main application window
 window = tk.Tk()
 
-window.title("InfoTechCenter V.1.2")
-window.geometry("800x480")
+window.title("InfoTechCenter V2")
+window.attributes("-fullscreen", True)
 window.configure(bg="#101923")
-window.resizable(False, False)
+
+# Press Escape to temporarily leave full-screen
+window.bind("<Escape>", lambda event: window.attributes("-fullscreen", False))
+
+# Press F11 to return to full-screen
+window.bind("<F11>", lambda event: window.attributes("-fullscreen", True))
 
 
 # ==========================================
@@ -29,13 +34,61 @@ YELLOW = "#FACC15"
 
 
 # ==========================================
+# MAIN CONTENT AREA
+# ==========================================
+
+main_frame = tk.Frame(
+    window,
+    bg=BACKGROUND
+)
+
+main_frame.pack(fill="both", expand=True)
+
+
+def clear_screen():
+
+    for widget in main_frame.winfo_children():
+        widget.destroy()
+
+
+# ==========================================
+# FUEL SCREEN CONNECTION
+# ==========================================
+
+def open_fuel():
+
+    clear_screen()
+
+    try:
+        import Fuel
+
+        # Fuel.py must provide this function:
+        # show_fuel(parent_frame, home_callback)
+
+        Fuel.show_fuel(main_frame, show_welcome_screen)
+
+    except Exception as error:
+
+        messagebox.showerror(
+            "Fuel System Error",
+            "The Fuel screen could not be loaded.\n\n"
+            "We may need to update Fuel.py to work "
+            "inside the Welcome window.\n\n"
+            f"Details: {error}"
+        )
+
+        show_welcome_screen()
+
+
+# ==========================================
 # SYSTEM BOOT SCREEN
 # ==========================================
 
 boot_frame = tk.Frame(
-    window,
+    main_frame,
     bg=BACKGROUND
 )
+
 boot_frame.pack(fill="both", expand=True)
 
 
@@ -46,16 +99,18 @@ boot_title = tk.Label(
     fg=BLUE,
     bg=BACKGROUND
 )
+
 boot_title.pack(pady=(90, 10))
 
 
 boot_version = tk.Label(
     boot_frame,
-    text="V.1.2",
+    text="V.2.0",
     font=("Arial", 14),
     fg=GRAY,
     bg=BACKGROUND
 )
+
 boot_version.pack(pady=5)
 
 
@@ -66,6 +121,7 @@ boot_message = tk.Label(
     fg=WHITE,
     bg=BACKGROUND
 )
+
 boot_message.pack(pady=30)
 
 
@@ -77,6 +133,7 @@ progress_bar = tk.Canvas(
     bg="#344454",
     highlightthickness=0
 )
+
 progress_bar.pack()
 
 progress_fill = progress_bar.create_rectangle(
@@ -93,6 +150,7 @@ boot_percent = tk.Label(
     fg=BLUE,
     bg=BACKGROUND
 )
+
 boot_percent.pack(pady=15)
 
 
@@ -101,6 +159,7 @@ boot_percent.pack(pady=15)
 # ==========================================
 
 boot_progress = 0
+
 
 def boot_system():
 
@@ -138,17 +197,15 @@ def boot_system():
 
 def show_seatbelt_reminder():
 
-    # Clear boot screen
     boot_frame.destroy()
 
-    # Create safety reminder screen
     safety_frame = tk.Frame(
-        window,
+        main_frame,
         bg=BACKGROUND
     )
+
     safety_frame.pack(fill="both", expand=True)
 
-    # System heading
     heading = tk.Label(
         safety_frame,
         text="INFOTECHCENTER",
@@ -156,9 +213,9 @@ def show_seatbelt_reminder():
         fg=BLUE,
         bg=BACKGROUND
     )
+
     heading.pack(pady=(65, 15))
 
-    # Safety icon
     safety_icon = tk.Label(
         safety_frame,
         text="!",
@@ -166,9 +223,9 @@ def show_seatbelt_reminder():
         fg=YELLOW,
         bg=BACKGROUND
     )
+
     safety_icon.pack(pady=5)
 
-    # Safety heading
     safety_title = tk.Label(
         safety_frame,
         text="SAFETY REMINDER",
@@ -176,9 +233,9 @@ def show_seatbelt_reminder():
         fg=YELLOW,
         bg=BACKGROUND
     )
+
     safety_title.pack(pady=10)
 
-    # Seatbelt reminder
     safety_message = tk.Label(
         safety_frame,
         text="PLEASE FASTEN YOUR SEATBELT!",
@@ -186,9 +243,9 @@ def show_seatbelt_reminder():
         fg=WHITE,
         bg=BACKGROUND
     )
+
     safety_message.pack(pady=15)
 
-    # Additional message
     safety_subtitle = tk.Label(
         safety_frame,
         text="Your safety is important. Enjoy the journey!",
@@ -196,9 +253,9 @@ def show_seatbelt_reminder():
         fg=GRAY,
         bg=BACKGROUND
     )
+
     safety_subtitle.pack(pady=5)
 
-    # Continue automatically after 4 seconds
     window.after(
         4000,
         lambda: show_welcome_screen(safety_frame)
@@ -210,6 +267,9 @@ def show_seatbelt_reminder():
 # ==========================================
 
 def update_clock():
+
+    if not clock_label.winfo_exists():
+        return
 
     current_time = datetime.now()
 
@@ -226,19 +286,17 @@ def update_clock():
 # WELCOME SCREEN
 # ==========================================
 
-def show_welcome_screen(previous_frame):
+def show_welcome_screen(previous_frame=None):
 
-    # Remove safety reminder
-    previous_frame.destroy()
+    clear_screen()
 
-    # Create welcome screen
     welcome_frame = tk.Frame(
-        window,
+        main_frame,
         bg=BACKGROUND
     )
+
     welcome_frame.pack(fill="both", expand=True)
 
-    # Application heading
     title = tk.Label(
         welcome_frame,
         text="INFOTECHCENTER",
@@ -246,20 +304,21 @@ def show_welcome_screen(previous_frame):
         fg=BLUE,
         bg=BACKGROUND
     )
+
     title.pack(pady=(25, 5))
 
-    # Version
     version = tk.Label(
         welcome_frame,
-        text="V.1.2",
+        text="V.2.0",
         font=("Arial", 12),
         fg=GRAY,
         bg=BACKGROUND
     )
+
     version.pack(pady=2)
 
-    # Clock display
     global clock_label
+    global date_label
 
     clock_label = tk.Label(
         welcome_frame,
@@ -268,10 +327,8 @@ def show_welcome_screen(previous_frame):
         fg=BLUE,
         bg=BACKGROUND
     )
-    clock_label.pack(pady=15)
 
-    # Date display
-    global date_label
+    clock_label.pack(pady=15)
 
     date_label = tk.Label(
         welcome_frame,
@@ -280,9 +337,9 @@ def show_welcome_screen(previous_frame):
         fg=WHITE,
         bg=BACKGROUND
     )
+
     date_label.pack(pady=5)
 
-    # Welcome message
     welcome = tk.Label(
         welcome_frame,
         text="WELCOME ABOARD!",
@@ -290,9 +347,9 @@ def show_welcome_screen(previous_frame):
         fg=WHITE,
         bg=BACKGROUND
     )
+
     welcome.pack(pady=35)
 
-    # Welcome subtitle
     message = tk.Label(
         welcome_frame,
         text="We're glad you're here. Enjoy the journey!",
@@ -300,23 +357,27 @@ def show_welcome_screen(previous_frame):
         fg=BLUE,
         bg=BACKGROUND
     )
+
     message.pack(pady=5)
 
-    # Exit button
-    exit_button = tk.Button(
+    # FUEL BUTTON
+    fuel_button = tk.Button(
         welcome_frame,
-        text="EXIT",
-        font=("Arial", 12),
+        text="⛽  FUEL",
+        font=("Arial", 18, "bold"),
         fg=WHITE,
-        bg="#344454",
-        activebackground="#455A70",
+        bg="#006B91",
+        activebackground="#0284C7",
         activeforeground=WHITE,
-        width=10,
-        command=window.destroy
+        width=16,
+        height=2,
+        relief="flat",
+        cursor="hand2",
+        command=open_fuel
     )
-    exit_button.pack(side="bottom", pady=20)
 
-    # Start clock
+    fuel_button.pack(side="bottom", pady=30)
+
     update_clock()
 
 
@@ -324,8 +385,6 @@ def show_welcome_screen(previous_frame):
 # START APPLICATION
 # ==========================================
 
-# Begin boot sequence
 window.after(500, boot_system)
 
-# Keep application running
 window.mainloop()
