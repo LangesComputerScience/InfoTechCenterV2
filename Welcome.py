@@ -157,6 +157,28 @@ def open_music():
         show_welcome_screen()
 
 
+# ==========================================
+# VIDEO SCREEN CONNECTION
+# ==========================================
+
+def open_video():
+    """Load Video.py inside this application's existing window."""
+    clear_screen()
+
+    try:
+        import Video
+        Video.show_video(main_frame, show_welcome_screen)
+
+    except Exception as error:
+        messagebox.showerror(
+            "Video System Error",
+            "The Video screen could not be loaded.\n\n"
+            "Check that Video.py is in the same folder as Welcome.py.\n\n"
+            f"Details: {error}"
+        )
+        show_welcome_screen()
+
+
 def show_coming_soon(app_name, icon):
     """A placeholder screen for apps the students haven't built yet."""
     soon_frame = tk.Frame(main_frame, bg=BACKGROUND)
@@ -771,7 +793,8 @@ def show_welcome_screen():
     tiles = [
         make_app_tile(tile_row, "⛽", "FUEL", "Gas stations nearby", GREEN, open_fuel),
         make_app_tile(tile_row, "🌦", "WEATHER", "Forecast and radar", BLUE, open_weather),
-        make_app_tile(tile_row, "🎵", "MUSIC", "Coming soon", PURPLE, open_music),
+        make_app_tile(tile_row, "🎵", "MUSIC", "Free radio stations", PURPLE, open_music),
+        make_app_tile(tile_row, "🎬", "VIDEO", "Car videos", ORANGE, open_video),
     ]
 
     # Place the tiles side by side. weight=1 makes every column
