@@ -209,62 +209,163 @@ def show_coming_soon(app_name, icon):
 boot_frame = tk.Frame(main_frame, bg=BACKGROUND)
 boot_frame.pack(fill="both", expand=True)
 
+# ----- Spinning ring logo -----
+RING_SIZE = 150
+
+ring_canvas = tk.Canvas(
+    boot_frame,
+    width=RING_SIZE,
+    height=RING_SIZE,
+    bg=BACKGROUND,
+    highlightthickness=0
+)
+ring_canvas.pack(pady=(40, 10))
+
+# Dim circle behind the spinning arcs
+ring_canvas.create_oval(10, 10, 140, 140, outline="#1E293B", width=6)
+
+# Two arcs that spin in opposite directions
+outer_arc = ring_canvas.create_arc(
+    10, 10, 140, 140,
+    start=0, extent=100, style="arc",
+    outline=BLUE, width=6
+)
+inner_arc = ring_canvas.create_arc(
+    28, 28, 122, 122,
+    start=180, extent=70, style="arc",
+    outline=PURPLE, width=4
+)
+
+ring_canvas.create_text(75, 75, text="ITC", font=("Arial", 28, "bold"), fill=BLUE)
+
+# ----- Title (typed one letter at a time) -----
 boot_title = tk.Label(
     boot_frame,
-    text="INFOTECHCENTER",
-    font=("Arial", 28, "bold"),
+    text="",
+    font=("Courier", 30, "bold"),
     fg=BLUE,
     bg=BACKGROUND
 )
-boot_title.pack(pady=(90, 10))
+boot_title.pack(pady=(5, 0))
 
 boot_version = tk.Label(
     boot_frame,
-    text="V.2.0",
-    font=("Arial", 14),
+    text="V.2.0  //  VEHICLE OPERATING SYSTEM",
+    font=("Courier", 12),
     fg=GRAY,
     bg=BACKGROUND
 )
-boot_version.pack(pady=5)
+boot_version.pack(pady=(0, 15))
 
-boot_message = tk.Label(
-    boot_frame,
-    text="SYSTEM BOOTING UP...",
-    font=("Arial", 18, "bold"),
-    fg=WHITE,
-    bg=BACKGROUND
-)
-boot_message.pack(pady=30)
+# ----- Segmented progress bar -----
+# 20 small blocks that light up one by one, like a futuristic meter.
+SEGMENTS = 20
+SEGMENT_WIDTH = 18
+SEGMENT_GAP = 3
 
-# Progress bar
 progress_bar = tk.Canvas(
     boot_frame,
-    width=400,
-    height=12,
-    bg="#344454",
+    width=SEGMENTS * (SEGMENT_WIDTH + SEGMENT_GAP),
+    height=16,
+    bg=BACKGROUND,
     highlightthickness=0
 )
 progress_bar.pack()
 
-progress_fill = progress_bar.create_rectangle(
-    0, 0, 0, 12,
-    fill=BLUE,
-    outline=""
-)
+progress_segments = []
+for number in range(SEGMENTS):
+    x = number * (SEGMENT_WIDTH + SEGMENT_GAP)
+    segment = progress_bar.create_rectangle(
+        x, 0, x + SEGMENT_WIDTH, 16,
+        fill="#1E293B",
+        outline=""
+    )
+    progress_segments.append(segment)
 
 boot_percent = tk.Label(
     boot_frame,
     text="0%",
-    font=("Arial", 12),
+    font=("Courier", 14, "bold"),
     fg=BLUE,
     bg=BACKGROUND
 )
-boot_percent.pack(pady=15)
+boot_percent.pack(pady=(6, 10))
+
+# ----- System check log -----
+# Each check appears when the progress bar reaches its percent.
+SYSTEM_CHECKS = [
+    (10, "Loading core system"),
+    (25, "Connecting GPS module"),
+    (40, "Fuel sensors"),
+    (55, "Weather satellite link"),
+    (70, "Audio system"),
+    (85, "Safety systems"),
+]
+
+check_log = tk.Frame(boot_frame, bg=BACKGROUND)
+check_log.pack()
+
+boot_message = tk.Label(
+    boot_frame,
+    text="SYSTEM BOOTING UP...",
+    font=("Courier", 16, "bold"),
+    fg=WHITE,
+    bg=BACKGROUND
+)
+boot_message.pack(pady=15)
+
+
+def add_check_line(text):
+    """Add one '[ OK ] Something' line to the system check log."""
+    row = tk.Frame(check_log, bg=BACKGROUND)
+    row.pack(anchor="w")
+
+    tk.Label(
+        row, text="[ OK ]", font=("Courier", 12, "bold"),
+        fg=GREEN, bg=BACKGROUND
+    ).pack(side="left")
+
+    tk.Label(
+        row, text=f" {text}", font=("Courier", 12),
+        fg=GRAY, bg=BACKGROUND
+    ).pack(side="left")
 
 
 # ==========================================
-# BOOT ANIMATION
+# BOOT ANIMATIONS
 # ==========================================
+
+ring_angle = 0
+title_text = "INFOTECHCENTER"
+letters_shown = 0
+
+
+def spin_ring():
+    """Rotate the two arcs around the logo."""
+    global ring_angle
+
+    # Stop once the boot screen has been removed.
+    if not boot_frame.winfo_exists():
+        return
+
+    ring_angle = (ring_angle + 8) % 360
+    ring_canvas.itemconfig(outer_arc, start=ring_angle)
+    ring_canvas.itemconfig(inner_arc, start=-ring_angle * 1.5)
+
+    window.after(30, spin_ring)
+
+
+def type_title():
+    """Show the title one more letter at a time, with a blinking cursor."""
+    global letters_shown
+
+    if letters_shown < len(title_text):
+        letters_shown += 1
+        boot_title.config(text=title_text[:letters_shown] + "_")
+        window.after(80, type_title)
+    else:
+        boot_title.config(text=title_text)
+
 
 boot_progress = 0
 
@@ -272,20 +373,24 @@ boot_progress = 0
 def boot_system():
     global boot_progress
 
-    boot_progress += 2
-    bar_width = 400 * boot_progress / 100
+    boot_progress += 1
 
-    progress_bar.coords(
-        progress_fill,
-        0, 0, bar_width, 12
-    )
+    # Light up the right number of segments.
+    segments_lit = int(SEGMENTS * boot_progress / 100)
+    for number in range(segments_lit):
+        progress_bar.itemconfig(progress_segments[number], fill=BLUE)
 
     boot_percent.config(text=f"{boot_progress}%")
 
+    # Show a system check line when we reach its percent.
+    for percent, text in SYSTEM_CHECKS:
+        if boot_progress == percent:
+            add_check_line(text)
+
     if boot_progress < 100:
-        window.after(50, boot_system)
+        window.after(35, boot_system)
     else:
-        boot_message.config(text="CHECKING SAFETY SYSTEMS...")
+        boot_message.config(text="ALL SYSTEMS ONLINE", fg=GREEN)
         window.after(1500, show_seatbelt_reminder)
 
 
@@ -716,5 +821,7 @@ def show_welcome_screen():
 # START APPLICATION
 # ==========================================
 
+window.after(100, spin_ring)
+window.after(100, type_title)
 window.after(500, boot_system)
 window.mainloop()
